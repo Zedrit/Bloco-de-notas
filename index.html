@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vida Organizada</title>
+
+<style>
+:root {
+  --bg: #f4f2ea;
+  --card: #fffdf6;
+  --card-2: #ffffff;
+  --text: #2f2a24;
+  --muted: #7e7467;
+  --line: #e8e0d3;
+  --primary: #6f7b52;
+  --primary-hover: #5f6a46;
+  --accent: #c6a986;
+  --shadow: 0 10px 30px rgba(71, 55, 36, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, #fef9eb 0, transparent 55%),
+    radial-gradient(circle at bottom right, #ece8dc 0, transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  max-width: 1280px;
+  height: calc(100vh - 48px);
+  margin: 24px auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 14px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.brand {
+  margin-bottom: 14px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+button {
+  cursor: pointer;
+  transition: transform .15s ease, background .2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.primary-btn:hover {
+  background: var(--primary-hover);
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+}
+
+.small {
+  margin: 12px 2px 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+#lista {
+  overflow: auto;
+  margin-top: 4px;
+  padding-right: 2px;
+}
+
+.note {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.note:hover {
+  background: #faf5ea;
+  border-color: #efe5d3;
+}
+
+.note.active {
+  background: #fff6e8;
+  border-color: #e8d7bc;
+}
+
+.note span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.note input {
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+
+.note button {
+  width: auto;
+  min-width: 32px;
+  padding: 6px 7px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+}
+
+.main-header {
+  margin-bottom: 10px;
+}
+
+.main-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.main-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+textarea {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px;
+  outline: none;
+  resize: none;
+  line-height: 1.65;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(198, 169, 134, 0.2);
+  outline: none;
+}
+
+.footer {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 980px) {
+  .app {
+    height: auto;
+    margin: 0;
+    padding: 10px;
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar,
+  .main {
+    min-height: 42vh;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="sidebar panel">
+  <div class="brand">
+    <h1>Vida Organizada</h1>
+    <p>Uma rotina tranquila para capturar ideias.</p>
+  </div>
+
+  <div class="controls">
+    <button class="primary-btn" onclick="novaNota()">+ Nova nota</button>
+
+    <select id="modo">
+      <option value="diario">Diário</option>
+      <option value="estudos">Estudos</option>
+    </select>
+
+    <input id="busca" placeholder="Buscar por título ou conteúdo...">
+  </div>
+
+  <div class="small" id="stats"></div>
+  <div id="lista"></div>
+</div>
+
+<div class="main panel">
+  <div class="main-header">
+    <h2>Editor de notas</h2>
+    <p>Escreva com foco, revise quando quiser.</p>
+  </div>
+
+  <div class="grid">
+    <input id="titulo" placeholder="Nome da nota">
+    <input type="date" id="calendario">
+  </div>
+
+  <input id="taginput" placeholder="Tags (separe com vírgula)">
+  <textarea id="texto" placeholder="Escreva com calma..."></textarea>
+  <div class="footer" id="info"></div>
+</div>
+
+</div>
+
+<script>
+const lista=document.getElementById("lista");
+const modo=document.getElementById("modo");
+const busca=document.getElementById("busca");
+const texto=document.getElementById("texto");
+const titulo=document.getElementById("titulo");
+const taginput=document.getElementById("taginput");
+const calendario=document.getElementById("calendario");
+const info=document.getElementById("info");
+const stats=document.getElementById("stats");
+
+let notas=JSON.parse(localStorage.getItem("notas")||"[]");
+let atual=null;
+
+function salvar(){localStorage.setItem("notas",JSON.stringify(notas));}
+
+function novaNota(){
+ const hoje=new Date().toISOString().slice(0,10);
+ const nota={
+  id:Date.now(),
+  modo:modo.value,
+  titulo:modo.value==="diario"?hoje:"Nova nota",
+  texto:"",
+  tags:[],
+  data:hoje,
+  favorita:false,
+  fixa:false
+ };
+ notas.unshift(nota);
+ atual=nota.id;
+ salvar();
+ render();
+}
+
+function ordenar(arr){
+ return arr.sort((a,b)=>{
+  if(a.fixa!==b.fixa) return b.fixa-a.fixa;
+  if(a.favorita!==b.favorita) return b.favorita-a.favorita;
+  return b.id-a.id;
+ });
+}
+
+function render(){
+ lista.innerHTML="";
+ const filtro=busca.value.toLowerCase();
+
+ ordenar(
+  notas.filter(n=>n.modo===modo.value)
+       .filter(n=>n.titulo.toLowerCase().includes(filtro)||n.texto.toLowerCase().includes(filtro))
+ ).forEach(n=>{
+  const d=document.createElement("div");
+  d.className="note"+(n.id===atual?" active":"");
+
+  const nome=document.createElement("span");
+  nome.textContent=(n.fixa?"📌 ":"")+(n.favorita?"⭐ ":"")+n.titulo;
+
+  nome.ondblclick=()=>{
+   const input=document.createElement("input");
+   input.value=n.titulo;
+   nome.replaceWith(input);
+   input.focus();
+
+   input.onblur=()=>{
+    n.titulo=input.value||"(sem nome)";
+    salvar();
+    render();
+   };
+
+   input.onkeydown=e=>{
+    if(e.key==="Enter") input.blur();
+    if(e.key==="Escape") render();
+   };
+  };
+
+  nome.onclick=()=>{atual=n.id;render();};
+
+  const fav=document.createElement("button");
+  fav.textContent=n.favorita?"★":"☆";
+  fav.onclick=e=>{e.stopPropagation();n.favorita=!n.favorita;salvar();render();};
+
+  const pin=document.createElement("button");
+  pin.textContent=n.fixa?"📌":"📍";
+  pin.onclick=e=>{e.stopPropagation();n.fixa=!n.fixa;salvar();render();};
+
+  d.append(nome,fav,pin);
+  lista.appendChild(d);
+ });
+
+ const nota=notas.find(n=>n.id===atual);
+ texto.value=nota?.texto||"";
+ titulo.value=nota?.titulo||"";
+ taginput.value=nota?.tags.join(",")||"";
+ calendario.value=nota?.data||"";
+ contar();
+ stats.textContent="Total de notas: "+notas.length;
+}
+
+texto.oninput=()=>{
+ const n=notas.find(n=>n.id===atual);
+ if(n){n.texto=texto.value;salvar();}
+ contar();
+};
+
+titulo.oninput=()=>{
+ const n=notas.find(n=>n.id===atual);
+ if(n){n.titulo=titulo.value;salvar();render();}
+};
+
+taginput.onchange=()=>{
+ const n=notas.find(n=>n.id===atual);
+ if(n){n.tags=taginput.value.split(",").map(t=>t.trim());salvar();}
+};
+
+calendario.onchange=()=>{
+ const n=notas.find(n=>n.id===atual);
+ if(n){n.data=calendario.value;if(n.modo==="diario")n.titulo=calendario.value;salvar();render();}
+};
+
+function contar(){
+ const p=texto.value.trim().split(/\s+/).filter(Boolean);
+ info.textContent=p.length+" palavras";
+}
+
+modo.onchange=render;
+busca.oninput=render;
+
+if(notas.length===0) novaNota();
+else atual=notas[0].id;
+
+render();
+</script>
+
+</body>
+</html>
